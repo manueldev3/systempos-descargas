@@ -14,7 +14,12 @@ Descárgala desde **Mi cuenta** en systempos.app o desde la sección [Releases](
 - **Windows:** si aparece «Editor desconocido», elige *Más información → Ejecutar de todas formas*.
 - **Mac:** abre el .zip y arrastra SystemPOS a Aplicaciones. Si macOS no la deja abrir, ve a *Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente*.
 
-Aquí solo se publican los instaladores. El código está en el repositorio privado del sitio.
+## Cómo se publica una versión
+`escritorio/` es una copia de `apps/escritorio` del repositorio del sitio, que es la fuente.
+1. Copia los cambios aquí y sube la versión en `escritorio/package.json`.
+2. Haz push a `main`. La acción **Publicar instaladores** compila en Linux: el .exe con NSIS y los .zip de Mac con firma ad-hoc.
+3. La acción crea el release `vX.Y.Z` con los tres archivos y `SHA256SUMS.txt`.
+4. En el sitio, actualiza `public/descargas/windows.json` y `mac.json`.
 
 ---
 Hecho con ❤️ por [Manuel Fernández](https://manueldeveloper.com)

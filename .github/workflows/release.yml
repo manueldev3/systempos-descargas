@@ -1,0 +1,42 @@
+# Compila los instaladores de SystemPOS Caja (Windows .exe, Mac .zip) y los
+# publica como release vX.Y.Z. Se ejecuta al cambiar la versión en
+# escritorio/package.json o a mano (Actions → Publicar instaladores → Run).
+name: Publicar instaladores
+on:
+  push:
+    branches: [main]
+    paths: ["escritorio/package.json", ".github/workflows/release.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: escritorio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Herramientas (NSIS, zip, rcodesign)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nsis zip
+          curl -sSfL -o /tmp/rc.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz"
+          tar xzf /tmp/rc.tgz -C /tmp
+          echo "RCODESIGN=/tmp/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm test
+      - run: npm run installers
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if gh release view "v$V" >/dev/null 2>&1; then echo "v$V ya está publicada"; exit 0; fi
+          cd dist
+          sha256sum "SystemPOS-Setup-$V.exe" "SystemPOS-$V-mac-arm64.zip" "SystemPOS-$V-mac-x64.zip" > SHA256SUMS.txt
+          gh release create "v$V" "SystemPOS-Setup-$V.exe" "SystemPOS-$V-mac-arm64.zip" "SystemPOS-$V-mac-x64.zip" SHA256SUMS.txt \
+            --title "SystemPOS Caja $V" --notes-file ../RELEASE.md --target "$GITHUB_SHA"

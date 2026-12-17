@@ -1,0 +1,79 @@
+{
+  "name": "systempos-escritorio",
+  "productName": "SystemPOS",
+  "version": "1.1.0",
+  "private": true,
+  "description": "SystemPOS Caja para Windows y Mac: la app del cajero, conectada a la cuenta de systempos.app, con venta sin conexión e impresión directa (tirilla, comandas y cajón).",
+  "author": "SystemPOS",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "start:dev": "electron . --dev",
+    "test": "node --test test/transport.test.cjs",
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:mac": "electron-builder --mac dmg --x64 --arm64",
+    "installers": "node installer/build.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "38.4.0",
+    "electron-builder": "26.0.12",
+    "pe-library": "^2.0.3",
+    "png2icons": "^2.0.1",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "app.systempos.pos",
+    "productName": "SystemPOS",
+    "copyright": "SystemPOS",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "transport.cjs",
+      "offline.html",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "SystemPOS-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SystemPOS",
+      "language": "3082"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.business",
+      "artifactName": "SystemPOS-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "SystemPOS ${version}"
+    }
+  }
+}
